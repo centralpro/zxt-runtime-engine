@@ -44,22 +44,21 @@ html[data-theme="day"] {
   --on-accent: #FFF7EC;
 }
 
-/* 白天模式下，首页 header 仍压在深色 hero 之上，强制浅色文字保证可读 */
-html[data-theme="day"] .page-home .brand,
-html[data-theme="day"] .page-home .site-nav a {
-  color: rgba(244, 237, 227, 0.88);
-}
-html[data-theme="day"] .page-home .brand__runtime {
-  color: var(--accent-soft);
-}
-html[data-theme="day"] .page-home .site-nav a:hover {
-  color: #fff;
-}
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* —— 全局焦点规范：键盘 Tab 可见（P1 交互态地基）—— */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 html {
@@ -84,6 +83,7 @@ a {
   color: var(--text-primary);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
 }
 
 a:hover {
@@ -106,6 +106,12 @@ a:hover {
   background: linear-gradient(to bottom, rgba(7, 14, 24, 0.55), transparent);
   border-bottom: none;
   backdrop-filter: none;
+  transition: background var(--theme-t) ease;
+}
+
+/* 白天 hero 是亮图，顶部压一道纸色纱保证深色文字可读 */
+html[data-theme="day"] .page-home .site-header {
+  background: linear-gradient(to bottom, rgba(234, 227, 212, 0.72), transparent);
 }
 
 .site-header__inner,
@@ -168,14 +174,33 @@ a:hover {
 }
 
 .site-nav a {
+  position: relative;
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 0.92rem;
   letter-spacing: 0.04em;
 }
 
+.site-nav a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: -0.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.75;
+  transition: left 0.25s ease, right 0.25s ease;
+}
+
 .site-nav a:hover {
   color: var(--text-primary);
+}
+
+.site-nav a:hover::after,
+.site-nav a:focus-visible::after {
+  left: 0;
+  right: 0;
 }
 
 .site-nav__sep {
@@ -237,6 +262,16 @@ html:has(body.page-home) {
   height: 100%;
   object-fit: cover;
   object-position: center 58%;
+  transition: opacity var(--theme-t) ease;
+}
+
+/* 白天版图叠在夜景图之上，随 data-theme 交叉淡化（同构图时像时间流逝） */
+.hero-stage__img--day {
+  opacity: 0;
+}
+
+html[data-theme="day"] .hero-stage__img--day {
+  opacity: 1;
 }
 
 .hero-stage__img--portrait {
@@ -249,9 +284,17 @@ html:has(body.page-home) {
   inset: 0;
   background:
     linear-gradient(90deg, rgba(7, 14, 24, 0.72) 0%, rgba(7, 14, 24, 0.28) 42%, rgba(7, 14, 24, 0.12) 100%),
-    linear-gradient(180deg, rgba(7, 14, 24, 0.55) 0%, transparent 28%, rgba(7, 14, 24, 0.35) 70%, rgba(7, 14, 24, 0.88) 100%),
+    linear-gradient(180deg, rgba(7, 14, 24, 0.55) 0%, transparent 28%, rgba(7, 14, 24, 0.3) 70%, rgb(var(--bg-rgb)) 100%),
     radial-gradient(ellipse 42% 38% at 70% 45%, rgba(232, 163, 90, 0.14), transparent 72%);
   pointer-events: none;
+}
+
+/* 白天 veil：纸色纱，左侧加强压字区，底部渐隐进正文纸色（消除深浅跳崖） */
+html[data-theme="day"] .hero-stage__veil {
+  background:
+    linear-gradient(90deg, rgba(234, 227, 212, 0.78) 0%, rgba(234, 227, 212, 0.38) 42%, rgba(234, 227, 212, 0.1) 100%),
+    linear-gradient(180deg, rgba(234, 227, 212, 0.42) 0%, transparent 30%, rgba(234, 227, 212, 0.28) 70%, rgb(var(--bg-rgb)) 100%),
+    radial-gradient(ellipse 42% 38% at 70% 45%, rgba(255, 251, 240, 0.28), transparent 72%);
 }
 
 .hero-stage__inner {
@@ -282,16 +325,8 @@ html:has(body.page-home) {
   position: static;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: center;
   gap: 1rem;
-}
-
-.hero-stage__brand {
-  margin: 0 0 1rem;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  letter-spacing: 0.08em;
-  color: rgba(244, 237, 227, 0.72);
 }
 
 .hero-stage__headline {
@@ -332,6 +367,7 @@ html:has(body.page-home) {
   text-decoration: none;
   border-bottom: 1px solid rgba(232, 163, 90, 0.35);
   padding-bottom: 0.1rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .hero-stage__links a:hover {
@@ -364,20 +400,90 @@ html:has(body.page-home) {
   border-color: var(--accent);
 }
 
-.hero-stage__meta {
-  position: static;
-  right: auto;
-  bottom: auto;
-  z-index: 2;
-  display: grid;
-  gap: 0.2rem;
-  text-align: right;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: rgba(244, 237, 227, 0.55);
+.hero-stage__status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1.35rem 0 0;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  color: rgba(244, 237, 227, 0.72);
   font-variant-numeric: tabular-nums;
-  animation: rise 1.2s ease both;
-  animation-delay: 0.28s;
+  animation: rise 1.12s ease both;
+  animation-delay: 0.15s;
+  transition: color var(--theme-t) ease;
+}
+
+.hero-stage__status[hidden] {
+  display: none;
+}
+
+.hero-stage__status-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  box-shadow: 0 0 10px rgba(232, 163, 90, 0.75);
+  animation: status-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes status-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.72); }
+}
+
+/* —— 白天 hero 文字：深色压亮图 —— */
+html[data-theme="day"] .hero-stage__headline {
+  color: #1C2433;
+  text-shadow: 0 2px 26px rgba(255, 251, 240, 0.55);
+}
+
+html[data-theme="day"] .hero-stage__tagline {
+  color: rgba(28, 36, 51, 0.8);
+}
+
+html[data-theme="day"] .hero-stage__status {
+  color: rgba(28, 36, 51, 0.72);
+}
+
+html[data-theme="day"] .hero-stage__status-dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(168, 90, 34, 0.55);
+}
+
+html[data-theme="day"] .hero-stage__links {
+  color: rgba(28, 36, 51, 0.5);
+}
+
+html[data-theme="day"] .hero-stage__links a {
+  color: rgba(28, 36, 51, 0.88);
+  border-bottom-color: rgba(168, 90, 34, 0.4);
+}
+
+html[data-theme="day"] .hero-stage__links a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+html[data-theme="day"] .hero-stage__scroll {
+  color: rgba(28, 36, 51, 0.72);
+}
+
+html[data-theme="day"] .hero-stage__scroll span {
+  border-bottom-color: rgba(28, 36, 51, 0.4);
+}
+
+html[data-theme="day"] .hero-stage__scroll:hover span {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* hero 文字颜色随主题平滑过渡 */
+.hero-stage__headline,
+.hero-stage__tagline,
+.hero-stage__scroll span {
+  transition: color var(--theme-t) ease;
 }
 
 .section-head {
@@ -396,10 +502,22 @@ html:has(body.page-home) {
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.9rem;
+  transition: color 0.2s ease;
+}
+
+.section-more::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 0.3em;
+  transition: transform 0.2s ease;
 }
 
 .section-more:hover {
   color: var(--accent-soft);
+}
+
+.section-more:hover::after {
+  transform: translateX(3px);
 }
 
 .section {
@@ -432,6 +550,14 @@ html:has(body.page-home) {
   font-size: 0.9rem;
 }
 
+.post-item time {
+  transition: color 0.25s ease;
+}
+
+.post-item:hover time {
+  color: var(--accent);
+}
+
 .post-item h2 {
   margin: 0.25rem 0;
   font-family: var(--font-display);
@@ -440,19 +566,48 @@ html:has(body.page-home) {
 }
 
 .post-item h2 a {
+  display: inline-block;
   text-decoration: none;
+  transition: color 0.2s ease, transform 0.25s ease;
+}
+
+.post-item h2 a::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 0.35em;
+  color: var(--accent-soft);
+  opacity: 0;
+  transform: translateX(-0.3em);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.post-item:hover h2 a {
+  transform: translateX(3px);
+}
+
+.post-item:hover h2 a::after,
+.post-item h2 a:focus-visible::after {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .tag {
   display: inline-block;
-  margin-right: 0.35rem;
+  margin-right: 0.3rem;
+  padding: 0.08rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 0.85rem;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.tag:hover {
+.tag:hover,
+.tag:focus-visible {
   color: var(--accent-soft);
+  border-color: rgba(var(--tint-rgb), 0.5);
+  transform: translateY(-1px);
 }
 
 .article-header {
@@ -782,8 +937,8 @@ html:has(body.page-home) {
     font-size: clamp(1.85rem, 8vw, 2.6rem);
   }
 
-  .hero-stage__meta {
-    font-size: 0.65rem;
+  .hero-stage__status {
+    font-size: 0.85rem;
   }
 
   .photos-layout {
@@ -1081,10 +1236,16 @@ html:has(body.page-home) {
   .hero-stage__content,
   .hero-stage__tagline,
   .hero-stage__scroll,
-  .hero-stage__meta,
+  .hero-stage__status,
+  .hero-stage__status-dot,
   .hero-stage__inner,
   .section,
-  .photos-thumb img {
+  .photos-thumb img,
+  .post-item h2 a,
+  .post-item h2 a::after,
+  .post-item time,
+  .tag,
+  .site-nav a::after {
     animation: none !important;
     transition: none !important;
   }

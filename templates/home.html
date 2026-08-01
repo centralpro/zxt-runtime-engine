@@ -19,13 +19,28 @@
         decoding="async"
         fetchpriority="high"
       >
+      <img
+        class="hero-stage__img hero-stage__img--landscape hero-stage__img--day"
+        src="{{ home.hero_image_day | default('/images/hero/day.jpg') }}"
+        alt=""
+        decoding="async"
+      >
+      <img
+        class="hero-stage__img hero-stage__img--portrait hero-stage__img--day"
+        src="{{ home.hero_image_day_portrait | default('/images/hero/day-portrait.jpg') }}"
+        alt=""
+        decoding="async"
+      >
     </div>
     <div class="hero-stage__veil" aria-hidden="true"></div>
     <div class="hero-stage__inner">
       <div class="hero-stage__content">
-        <p class="hero-stage__brand">{{ site.title }}</p>
         <h1 class="hero-stage__headline">{{ home.headline | default("让想法，在真实世界里运行") }}</h1>
         <p class="hero-stage__tagline">{{ home.tagline | default(site.description) }}</p>
+        <p class="hero-stage__status" data-hero-status hidden>
+          <span class="hero-stage__status-dot" aria-hidden="true"></span>
+          <span data-hero-status-text></span>
+        </p>
         <div class="hero-stage__links">
           <a href="/photos/">影像</a>
           <span aria-hidden="true">·</span>
@@ -36,11 +51,6 @@
         <a class="hero-stage__scroll" href="#latest-posts">
           <span>{{ home.scroll_hint | default("继续向下") }}</span>
         </a>
-        <div class="hero-stage__meta" aria-hidden="true">
-          <span data-hero-loc>{{ home.coords | default("31.2304°N, 121.4737°E") }}</span>
-          <span data-hero-clock>—</span>
-          <span data-hero-sunset></span>
-        </div>
       </div>
     </div>
   </section>

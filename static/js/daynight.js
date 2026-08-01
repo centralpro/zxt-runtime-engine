@@ -1,25 +1,24 @@
 /**
  * daynight.js — 按 IP 城市日出日落驱动的白天/黑夜模式
  *
- * 定位链路（防 ipapi.co 限流/被墙导致误判）：
- *   1. api.ip.sb/geoip  — HTTPS 免 key，国内可达，给城市+经纬度+时区
- *   2. pconline         — 中文省市区（GBK 解码），经纬度查城市小表
- *   3. 浏览器原生时区    — Intl resolvedOptions().timeZone（离线可用，最准）
- * 任何失败都不会误显示城市（只显示坐标兜底），失败缓存仅 15 分钟。
+ * 定位链路：自建 /api/geo（db-ip + ip2region，同源无 CORS/限流）；
+ * 失败时用浏览器原生时区中心点兜底（不显示城市，状态行隐藏）。
  *
  * 白天/黑夜：NOAA 太阳算法算高度角，> -0.833°（折射修正）为白天，
  *   真正按所在城市日出日落切换，自动适配季节/纬度（极昼极夜兼容）。
- * 首屏 meta：城市（[data-hero-loc]）+ 本地时钟（[data-hero-clock]）
- *   + 日落时间（[data-hero-sunset]）。防闪烁见 base.html 内联脚本。
+ * 首屏状态行：[data-hero-status] 一行叙事——
+ *   「城市 · HH:MM · 距日落 47 分钟」（白天）
+ *   「城市 · HH:MM · 距日出 6 小时 12 分」（夜晚）
+ *   接近日出/日落 ±12 分钟显示「日出时分/日落时分」，极昼/极夜直显。
+ *   定位失败：状态行整体隐藏（不显示坐标黑话）。防闪烁见 base.html 内联脚本。
  */
 (() => {
   const RAD = Math.PI / 180;
   const DEG = 180 / Math.PI;
 
   const CACHE_KEY = "zxt:daynight";
-  const CACHE_VERSION = 4; // 定位链路升级后强制旧缓存失效
-  const TTL_OK = 6 * 3600 * 1000; // 成功定位：6h
-  const TTL_FALLBACK = 2 * 60 * 1000; // 兜底（无城市）：2min，尽快重试
+  const CACHE_VERSION = 4; // 缓存结构未变，保持 4（防闪烁契约不变）
+  const TTL_FALLBACK = 2 * 60 * 1000; // 兜底（无城市）：2min，尽快重试（读取处使用）
 
   /* 时区 → 代表点（纯兜底，/api/geo 不可用时的坐标） */
   const TZ_CENTER = {
@@ -32,7 +31,9 @@
   };
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  let state = null; // {lat, lng, tz, city, mode, nextChange, updated}
+  let state = null; // {lat, lng, tz, city, mode, nextChange, updated, ok}
+  let geoFailed = false; // /api/geo 已确定失败 → 状态行隐藏
+  let lastStatusText = ""; // 避免每秒重复写 DOM
 
   /* ---------- NOAA 太阳位置 ---------- */
   function solarPosition(lat, lng, date) {
@@ -150,40 +151,80 @@
 
   /* ---------- 渲染 ---------- */
   function apply(mode) {
-    document.documentElement.setAttribute("data-theme", mode);
-  }
-
-  function renderClock(tz) {
-    const el = document.querySelector("[data-hero-clock]");
-    if (!el) return;
-    try {
-      el.textContent = new Intl.DateTimeFormat("en-GB", {
-        timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-      }).format(new Date());
-    } catch {
-      el.textContent = new Date().toLocaleTimeString();
+    // 同值不写：避免每 60s tick 触发 MutationObserver（mermaid 监听此属性）
+    if (document.documentElement.getAttribute("data-theme") !== mode) {
+      document.documentElement.setAttribute("data-theme", mode);
     }
   }
 
-  function renderLoc(city) {
-    const el = document.querySelector("[data-hero-loc]");
-    if (!el) return;
-    if (city) el.textContent = city;
+  function fmtClock(tz, now) {
+    try {
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false,
+      }).format(now);
+    } catch {
+      return now.toLocaleTimeString().slice(0, 5);
+    }
   }
 
-  function renderSunset(tz, times) {
-    const el = document.querySelector("[data-hero-sunset]");
-    if (!el) return;
-    if (times.polarDay) { el.textContent = "极昼"; return; }
-    if (times.polarNight) { el.textContent = "极夜"; return; }
-    try {
-      el.textContent =
-        "日落 " +
-        new Intl.DateTimeFormat("en-GB", {
-          timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false,
-        }).format(times.set);
-    } catch {
-      el.textContent = "";
+  /* 「47 分钟」/「1 小时 23 分」/「1 小时」 */
+  function fmtDuration(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    if (m < 60) return m + " 分钟";
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    return r ? `${h} 小时 ${r} 分` : `${h} 小时`;
+  }
+
+  /* 状态行核心文案：距日落/日出还有多久（含日出日落时分、极昼极夜） */
+  function skyEventText(now) {
+    const times = sunTimes(state.lat, state.lng, now);
+    if (times.polarDay) return "极昼";
+    if (times.polarNight) return "极夜";
+
+    const NEAR = 12 * 60 * 1000; // ±12 分钟算「时分」
+    const mode = modeFor(state.lat, state.lng);
+
+    if (mode === "day") {
+      const diff = times.set - now;
+      if (Math.abs(diff) < NEAR) return "日落时分";
+      return "距日落 " + fmtDuration(diff);
+    }
+    // 夜晚：下一个日出（凌晨是今天的，傍晚是明天的）
+    let rise = times.rise;
+    if (now > times.set) {
+      rise = sunTimes(state.lat, state.lng, new Date(now.getTime() + 24 * 3600 * 1000)).rise;
+    }
+    const diff = rise - now;
+    if (Math.abs(diff) < NEAR) return "日出时分";
+    return "距日出 " + fmtDuration(diff);
+  }
+
+  function renderStatus(now) {
+    const box = document.querySelector("[data-hero-status]");
+    if (!box) return;
+    const textEl = box.querySelector("[data-hero-status-text]");
+    if (!textEl) return;
+
+    // 无城市：定位中显示占位；已确定失败则整行隐藏（不显示坐标黑话）
+    if (!state.city) {
+      if (geoFailed) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      if (lastStatusText !== "__locating__") {
+        textEl.textContent = "正在定位你所在的天空…";
+        lastStatusText = "__locating__";
+      }
+      return;
+    }
+
+    const text = `${state.city} · ${fmtClock(state.tz, now)} · ${skyEventText(now)}`;
+    box.hidden = false;
+    if (text !== lastStatusText) {
+      textEl.textContent = text;
+      lastStatusText = text;
     }
   }
 
@@ -201,8 +242,6 @@
     const mode = modeFor(state.lat, state.lng);
 
     apply(mode);
-    renderClock(state.tz);
-    renderSunset(state.tz, sunTimes(state.lat, state.lng, now));
 
     if (state.mode !== mode) {
       state.mode = mode;
@@ -223,22 +262,24 @@
       state = { lat: center[0], lng: center[1], tz, city: null, ok: false, mode: null, nextChange: 0, updated: 0 };
     }
     tick();
-    renderLoc(state.city);
+    renderStatus(new Date());
 
     // 2) 无论缓存是否新鲜，每次加载都后台刷新一次定位（/api/geo）。
-    //    —— 修复：坏缓存（ok:false）之前会抑制刷新，导致一直显示错误城市。
     const geo = await fetchGeo();
     if (geo.ok) {
+      geoFailed = false;
       state = { ...state, lat: geo.lat, lng: geo.lng, city: geo.city || null, ok: true, updated: Date.now() };
       writeCache(stateToCache());
-      tick();
-      renderLoc(geo.city || null);
     } else {
-      state = { ...state, ok: false, updated: Date.now() };
+      // 兜底坐标仍然驱动昼夜切换；只有「无缓存城市」时才隐藏状态行
+      geoFailed = !state.city;
+      state = { ...state, lat: geo.lat, lng: geo.lng, ok: false, updated: Date.now() };
       writeCache(stateToCache());
     }
+    tick();
+    renderStatus(new Date());
 
-    setInterval(() => renderClock(state.tz), 1000);
+    setInterval(() => renderStatus(new Date()), 1000);
     setInterval(tick, 60 * 1000);
   }
 
