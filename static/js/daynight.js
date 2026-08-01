@@ -17,9 +17,9 @@
   const DEG = 180 / Math.PI;
 
   const CACHE_KEY = "zxt:daynight";
-  const CACHE_VERSION = 3; // 定位链路升级后强制旧缓存失效
+  const CACHE_VERSION = 4; // 定位链路升级后强制旧缓存失效
   const TTL_OK = 6 * 3600 * 1000; // 成功定位：6h
-  const TTL_FALLBACK = 15 * 60 * 1000; // 兜底（无城市）：15min
+  const TTL_FALLBACK = 2 * 60 * 1000; // 兜底（无城市）：2min，尽快重试
 
   /* 时区 → 代表点（纯兜底，/api/geo 不可用时的坐标） */
   const TZ_CENTER = {
@@ -188,6 +188,13 @@
   }
 
   /* ---------- 主循环 ---------- */
+  function stateToCache(extra) {
+    return {
+      lat: state.lat, lng: state.lng, tz: state.tz, city: state.city, ok: !!state.ok,
+      updated: Date.now(), ...extra,
+    };
+  }
+
   function tick() {
     if (!state) return;
     const now = new Date();
@@ -200,10 +207,7 @@
     if (state.mode !== mode) {
       state.mode = mode;
       state.nextChange = nextTransition(state.lat, state.lng, now);
-      writeCache({
-        lat: state.lat, lng: state.lng, tz: state.tz, city: state.city,
-        mode, nextChange: state.nextChange, updated: Date.now(),
-      });
+      writeCache(stateToCache({ mode, nextChange: state.nextChange }));
     }
   }
 
@@ -211,28 +215,27 @@
     const cached = readCache();
     const tz = browserTz() || cached?.tz || "Asia/Shanghai";
 
-    // 先用缓存立刻渲染（防闪烁第二道保险）
-    if (cached && Date.now() - (cached.updated || 0) < (cached.ok ? TTL_OK : TTL_FALLBACK)) {
+    // 1) 先用缓存立刻渲染（首屏不闪）；无缓存则用浏览器时区兜底坐标先出画面
+    if (cached) {
       state = { ...cached, tz };
-      tick();
-      renderLoc(state.city);
+    } else {
+      const center = TZ_CENTER[tz] || [31.2304, 121.4737];
+      state = { lat: center[0], lng: center[1], tz, city: null, ok: false, mode: null, nextChange: 0, updated: 0 };
     }
+    tick();
+    renderLoc(state.city);
 
-    // 无缓存/过期 → 后台刷新定位
-    const stale = !cached || Date.now() - (cached.updated || 0) >= (cached.ok ? TTL_OK : TTL_FALLBACK);
-    if (stale) {
-      const geo = await fetchGeo();
-      state = {
-        lat: geo.lat, lng: geo.lng, tz, city: geo.city || null,
-        ok: geo.ok, updated: Date.now(),
-      };
-      writeCache(state);
+    // 2) 无论缓存是否新鲜，每次加载都后台刷新一次定位（/api/geo）。
+    //    —— 修复：坏缓存（ok:false）之前会抑制刷新，导致一直显示错误城市。
+    const geo = await fetchGeo();
+    if (geo.ok) {
+      state = { ...state, lat: geo.lat, lng: geo.lng, city: geo.city || null, ok: true, updated: Date.now() };
+      writeCache(stateToCache());
       tick();
-      renderLoc(state.city);
-    } else if (!state) {
-      state = { ...cached, tz };
-      tick();
-      renderLoc(state.city);
+      renderLoc(geo.city || null);
+    } else {
+      state = { ...state, ok: false, updated: Date.now() };
+      writeCache(stateToCache());
     }
 
     setInterval(() => renderClock(state.tz), 1000);
