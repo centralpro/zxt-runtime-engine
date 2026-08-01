@@ -188,8 +188,14 @@ def dev(
             self.send_header("Cache-Control", "no-store")
             super().end_headers()
 
-    socketserver.TCPServer.allow_reuse_address = True
-    httpd = socketserver.TCPServer((host, port), QuietHandler)
+    class PreviewServer(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    # Browsers request the HTML, CSS, JavaScript, fonts, and images in parallel.
+    # A single-threaded TCPServer can be held open by one incomplete connection,
+    # making every other request appear as a blank page.
+    httpd = PreviewServer((host, port), QuietHandler)
 
     def serve() -> None:
         httpd.serve_forever()
