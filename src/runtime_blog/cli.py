@@ -188,6 +188,33 @@ def dev(
             self.send_header("Cache-Control", "no-store")
             super().end_headers()
 
+        def do_GET(self) -> None:  # noqa: N802 (http.server 命名)
+            # 开发环境反代 /api/geo → 本地 geoip 服务（与生产 Caddy 行为一致）
+            if self.path.startswith("/api/geo"):
+                import json as _json
+                import urllib.request
+
+                body = b""
+                status = 502
+                try:
+                    req = urllib.request.Request(
+                        "http://127.0.0.1:8792" + self.path,
+                        headers={"X-Real-IP": self.client_address[0]},
+                    )
+                    with urllib.request.urlopen(req, timeout=5) as upstream:
+                        body = upstream.read()
+                        status = upstream.status
+                except Exception:  # noqa: BLE001
+                    body = _json.dumps({"ok": False, "reason": "geoip_service_down"}).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            super().do_GET()
+
     class PreviewServer(socketserver.ThreadingTCPServer):
         allow_reuse_address = True
         daemon_threads = True
