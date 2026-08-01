@@ -10,11 +10,50 @@
   --accent-soft: #F0B46A;
   --mist: #9AA8BC;
   --border: rgba(244, 237, 227, 0.1);
+  /* RGB 三元组（供带 alpha 的渐变/表面使用，随主题切换）*/
+  --bg-rgb: 11, 20, 36;
+  --surface-rgb: 18, 28, 46;
+  --tint-rgb: 232, 163, 90;
+  --header-bg: rgba(11, 20, 36, 0.72);
+  --on-accent: #1A1208;
+  --theme-t: 0.7s;
   --font-display: "Fraunces", "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-sans: "Manrope", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
   --font-mono: "IBM Plex Mono", "SF Mono", ui-monospace, monospace;
   --measure: 44rem;
   --header-h: 4.25rem;
+}
+
+/* —— 白天模式（浅色，按 IP 时区自动切换）—— */
+html[data-theme="day"] {
+  --bg: #EAE3D4;
+  --bg-deep: #DDD2BC;
+  --surface: #FBF7EE;
+  --surface-raised: #FFFFFF;
+  --text-primary: #1C2433;
+  --text-secondary: #3D475A;
+  --text-muted: #6E788C;
+  --accent: #A85A22;
+  --accent-soft: #BF6A2C;
+  --mist: #8893A6;
+  --border: rgba(28, 36, 51, 0.12);
+  --bg-rgb: 234, 227, 212;
+  --surface-rgb: 251, 247, 238;
+  --tint-rgb: 208, 128, 60;
+  --header-bg: rgba(234, 227, 212, 0.78);
+  --on-accent: #FFF7EC;
+}
+
+/* 白天模式下，首页 header 仍压在深色 hero 之上，强制浅色文字保证可读 */
+html[data-theme="day"] .page-home .brand,
+html[data-theme="day"] .page-home .site-nav a {
+  color: rgba(244, 237, 227, 0.88);
+}
+html[data-theme="day"] .page-home .brand__runtime {
+  color: var(--accent-soft);
+}
+html[data-theme="day"] .page-home .site-nav a:hover {
+  color: #fff;
 }
 
 *,
@@ -32,11 +71,13 @@ body {
   min-height: 100vh;
   font-family: var(--font-sans);
   color: var(--text-primary);
-  background:
-    radial-gradient(ellipse 70% 45% at 80% 0%, rgba(232, 163, 90, 0.08), transparent 55%),
-    radial-gradient(ellipse 55% 40% at 0% 100%, rgba(26, 39, 64, 0.9), transparent 50%),
-    var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 80% 0%, rgba(var(--tint-rgb), 0.08), transparent 55%),
+    radial-gradient(ellipse 55% 40% at 0% 100%, rgba(var(--surface-rgb), 0.9), transparent 50%);
+  background-repeat: no-repeat;
   line-height: 1.7;
+  transition: background-color var(--theme-t) ease, color var(--theme-t) ease;
 }
 
 a {
@@ -54,8 +95,9 @@ a:hover {
   top: 0;
   z-index: 30;
   backdrop-filter: blur(14px);
-  background: rgba(11, 20, 36, 0.72);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--border);
+  transition: background var(--theme-t) ease, border-color var(--theme-t) ease;
 }
 
 .page-home .site-header {
@@ -560,7 +602,7 @@ html:has(body.page-home) {
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 0.45rem;
-  background: rgba(18, 28, 46, 0.65);
+  background: rgba(var(--surface-rgb), 0.65);
   overflow-x: auto;
 }
 
@@ -582,7 +624,8 @@ html:has(body.page-home) {
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 0.45rem;
-  background: rgba(18, 28, 46, 0.75);
+  background: rgba(var(--surface-rgb), 0.75);
+  transition: background var(--theme-t) ease, border-color var(--theme-t) ease;
 }
 
 .toc__title {
@@ -666,14 +709,14 @@ html:has(body.page-home) {
 
 .btn-primary {
   background: var(--accent);
-  color: #1A1208;
+  color: var(--on-accent);
   border-color: transparent;
   font-weight: 600;
 }
 
 .btn-primary:hover {
   filter: brightness(1.05);
-  color: #1A1208;
+  color: var(--on-accent);
 }
 
 .btn-ghost {
@@ -1004,7 +1047,7 @@ html:has(body.page-home) {
 .photo-lightbox__nav {
   appearance: none;
   border: 1px solid var(--border);
-  background: rgba(18, 28, 46, 0.8);
+  background: rgba(var(--surface-rgb), 0.8);
   color: var(--text-primary);
   border-radius: 999px;
   cursor: pointer;
@@ -1034,6 +1077,7 @@ html:has(body.page-home) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root { --theme-t: 0s; }
   .hero-stage__content,
   .hero-stage__tagline,
   .hero-stage__scroll,
