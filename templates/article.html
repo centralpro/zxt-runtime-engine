@@ -26,8 +26,16 @@
       {{ post.html | safe }}
     </div>
     {% if post.toc %}
-    <aside class="toc" aria-label="目录">
-      <p class="toc__title">目录</p>
+    <button class="toc-fab" type="button" aria-label="打开目录" aria-expanded="false" aria-controls="article-toc">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>目录</span>
+    </button>
+    <div class="toc-backdrop" aria-hidden="true"></div>
+    <aside class="toc" id="article-toc" aria-label="目录">
+      <div class="toc__head">
+        <p class="toc__title">目录</p>
+        <button class="toc__close" type="button" aria-label="关闭目录">×</button>
+      </div>
       <nav>
         {% for item in post.toc %}
         <a class="toc__item toc__item--h{{ item.level }}" href="#{{ item.id }}">{{ item.text }}</a>

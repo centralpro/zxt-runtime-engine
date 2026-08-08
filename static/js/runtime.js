@@ -51,4 +51,29 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
   }
+
+  // 移动端目录抽屉：右侧悬浮按钮 → 点击展开/收起
+  const tocFab = document.querySelector(".toc-fab");
+  const tocPanel = document.querySelector(".toc");
+  const tocBackdrop = document.querySelector(".toc-backdrop");
+  const tocClose = document.querySelector(".toc__close");
+  if (tocFab && tocPanel) {
+    const setToc = (open) => {
+      tocPanel.classList.toggle("is-open", open);
+      tocBackdrop?.classList.toggle("is-open", open);
+      document.documentElement.classList.toggle("toc-open", open);
+      tocFab.setAttribute("aria-expanded", String(open));
+    };
+    tocFab.addEventListener("click", () =>
+      setToc(!tocPanel.classList.contains("is-open")),
+    );
+    tocClose?.addEventListener("click", () => setToc(false));
+    tocBackdrop?.addEventListener("click", () => setToc(false));
+    tocPanel.addEventListener("click", (e) => {
+      if (e.target.closest(".toc__item")) setToc(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setToc(false);
+    });
+  }
 })();
