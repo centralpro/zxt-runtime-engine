@@ -302,6 +302,8 @@ html:has(body.page-home) {
   font-weight: 600;
   line-height: 1.18;
   letter-spacing: 0.01em;
+  /* hero 图始终为深色调：主标题显式用浅色，避免白天主题下继承深色正文文字导致不可读 */
+  color: rgba(246, 240, 231, 0.96);
   text-shadow: 0 10px 40px rgba(7, 14, 24, 0.45);
 }
 
