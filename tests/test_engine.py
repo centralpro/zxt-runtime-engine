@@ -208,7 +208,7 @@ flowchart TD
     assert 'class="mermaid"' in page
     assert (out / "assets" / "js" / "mermaid.min.js").is_file()
     assert (out / "assets" / "js" / "mermaid-init.js").is_file()
-    assert "mermaid.min.js" in page
+    assert any(f.name in page for f in (out / "assets" / "js").glob("mermaid.min.*.js"))
 
 
 def test_resolve_media_refs():
@@ -384,3 +384,14 @@ def test_orphan_heif_discovered(tmp_path: Path):
     page = (out / "photos" / "index.html").read_text(encoding="utf-8")
     assert "orphan" in page
     assert (out / "media" / "photos" / "orphan.jpg").is_file()
+
+
+def test_camera_filenames_are_not_photo_captions():
+    from datetime import datetime
+    from runtime_blog.models import Photo
+
+    for title in ("DSC09972", "_DSC09972", "IMG_1234.JPG", "20260720_153200", "export.webp"):
+        photo = Photo(id="sample", title=title, image="/sample.webp", taken_at=datetime(2026, 7, 20))
+        assert photo.display_title == ""
+    photo = Photo(id="lake", title="Lake", image="/lake.jpg", taken_at=datetime(2026, 7, 20))
+    assert photo.display_title == "Lake"

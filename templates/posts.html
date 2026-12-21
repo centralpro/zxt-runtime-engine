@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}文章 · {{ site.title }}{% endblock %}
+{% block body_class %}page-posts{% endblock %}
 {% block content %}
 <section class="section">
-  <h1>文章</h1>
-  <p class="muted" style="margin-top:-0.35rem">按发布时间倒序。</p>
+  {% with scene='interior', kicker='JOURNAL / 工作室手记', heading='边做，边记录。', intro='关于产品、技术，以及把想法变成现实的过程。' %}{% include "components/scene-heading.html" %}{% endwith %}
+  <div class="archive-tools"><span>{{ posts|length }} 篇记录</span><label>查找文章<input type="search" data-post-search placeholder="搜索标题、内容或标签" aria-label="搜索文章"></label><span data-post-count aria-live="polite"></span></div>
+  <p class="empty-search" data-post-empty hidden>没有找到匹配的文章，试试其他关键词。</p>
   <div class="post-list">
     {% for post in posts %}
       {% include "components/post-item.html" %}

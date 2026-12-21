@@ -7,33 +7,33 @@
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   <link rel="icon" href="/favicon/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/favicon/icon.svg?v=2">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/runtime.css">
+  <link rel="stylesheet" href="/assets/css/studio-system.css?v=2">
   <script>
-    // 首屏防闪烁：用缓存的白天/黑夜模式在绘制前就定好 data-theme
+    // Resolve before first paint; storage may be unavailable in private browsers.
     (function () {
-      try {
-        var c = JSON.parse(localStorage.getItem("zxt:daynight"));
-        if (c && c.mode && c.nextChange && Date.now() < c.nextChange) {
-          document.documentElement.setAttribute("data-theme", c.mode);
-        }
-      } catch (e) {}
+      var preference = "system";
+      try { preference = localStorage.getItem("zxt:theme") || "system"; } catch (e) {}
+      var dark = preference === "night" || (preference !== "day" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "night" : "day";
     })();
   </script>
   {% block head %}{% endblock %}
+  <link rel="stylesheet" href="/assets/css/studio-refinement.css?v=4">
 </head>
 <body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main-content">跳到正文</a>
   {% include "components/header.html" %}
   {% block main %}
-  <main class="site-main">
+  <main class="site-main" id="main-content">
     {% block content %}{% endblock %}
   </main>
   {% endblock %}
   {% include "components/footer.html" %}
-  <script src="/assets/js/runtime.js" defer></script>
-  <script src="/assets/js/daynight.js" defer></script>
+  <script src="/assets/js/runtime.js?v=3" defer></script>
+  <script src="/assets/js/daynight.js?v=2" defer></script>
+  <script src="/assets/js/studio-motion.js?v=3" defer></script>
+  <script src="/assets/js/studio-toolbar.js?v=3" defer></script>
   <script src="/assets/js/analytics.js" defer></script>
   {% block scripts %}{% endblock %}
 </body>

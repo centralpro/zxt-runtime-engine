@@ -34,9 +34,10 @@
   const tocLinks = [...document.querySelectorAll(".toc__item")];
   if (tocLinks.length) {
     const headings = tocLinks
-      .map((link) => document.querySelector(link.getAttribute("href")))
+      .map((link) => document.getElementById(decodeURIComponent((link.getAttribute("href") || "").slice(1))))
       .filter(Boolean);
     const onScroll = () => {
+      if (!headings.length) return;
       let current = headings[0];
       for (const heading of headings) {
         if (heading.getBoundingClientRect().top <= 120) current = heading;

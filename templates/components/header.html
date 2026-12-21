@@ -1,16 +1,12 @@
 <header class="site-header">
-  <div class="site-header__inner">
-    <a class="brand" href="/">
-      <img class="brand__icon" src="/favicon/icon.svg?v=2" width="32" height="32" alt="" aria-hidden="true">
-      <span class="brand__text">
-        <span class="brand__mark">ZXT</span>
-        <span class="brand__runtime">/ Runtime</span>
-      </span>
-    </a>
-    <nav class="site-nav" aria-label="主导航">
-      {% for item in nav %}
-      <a href="{{ item.href }}">{{ item.label }}</a>{% if not loop.last %}<span class="site-nav__sep" aria-hidden="true">/</span>{% endif %}
-      {% endfor %}
-    </nav>
+  <div class="site-header__inner glass" data-toolbar>
+    <a class="brand" href="/" aria-label="ZXT / Runtime 首页"><span class="brand__mark">zxt<span class="brand-dot">.</span></span></a>
+    <nav class="site-nav" aria-label="主导航">{% for item in nav %}<a href="{{ item.href }}">{{ item.label }}</a>{% endfor %}</nav>
+    <div class="header-actions">
+      <button type="button" class="icon-button" data-search-open aria-label="搜索全站文章" aria-expanded="false" aria-controls="toolbar-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <details class="appearance-menu"><summary class="icon-button" aria-label="外观与动效"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></summary><div class="appearance-panel"><p>让这里，适合此刻。</p><label class="theme-control">外观<select data-theme-select aria-label="外观模式"><option value="system">跟随系统</option><option value="day">白天模式</option><option value="night">黑夜模式</option></select></label><button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">暂停动效</button></div></details>
+    </div>
+    <div class="toolbar-search" id="toolbar-search" hidden><button class="icon-button" type="button" data-search-close aria-label="关闭搜索">←</button><input type="search" data-global-search aria-label="搜索全站文章" placeholder="搜索文章、项目、标签…" autocomplete="off"><kbd>ESC</kbd></div>
+    <div class="toolbar-results" data-global-results hidden><p data-search-status role="status">输入关键词，找到一篇记录。</p><div data-search-links></div><a class="search-all" href="/posts/">浏览全部文章 <span>↗</span></a></div>
   </div>
 </header>

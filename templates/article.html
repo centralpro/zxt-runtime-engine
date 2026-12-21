@@ -1,9 +1,42 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title }} · {{ site.title }}{% endblock %}
+{% block body_class %}page-article{% endblock %}
 {% block description %}{{ post.description }}{% endblock %}
+{% block head %}
+{% if '/downloads/skills/' in post.html %}
+<style>
+.article .prose blockquote:has(a[href^="/downloads/skills/"]) {
+  margin: 0 0 2rem; padding: 24px; border: 1px solid var(--accent);
+  border-left: 5px solid var(--accent); border-radius: 16px;
+  background: linear-gradient(120deg, rgba(var(--tint-rgb), .14), var(--surface));
+  color: var(--text-secondary); font-style: normal;
+}
+.article .prose blockquote:has(a[href^="/downloads/skills/"]) p { margin: 0 0 12px; }
+.article .prose blockquote:has(a[href^="/downloads/skills/"]) p:first-child {
+  font-size: 1.2rem; color: var(--text-primary);
+}
+.article .prose blockquote:has(a[href^="/downloads/skills/"]) p:last-child {
+  margin-bottom: 0; font-size: .8rem; color: var(--text-muted);
+}
+.article .prose blockquote a[href^="/downloads/skills/"] {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 50px; padding: 12px 22px; border: 0; border-radius: 10px;
+  background: var(--accent); color: var(--on-accent); font-weight: 800;
+  text-decoration: none; line-height: 1.5; box-shadow: 0 6px 18px rgba(var(--tint-rgb), .16);
+}
+.article .prose blockquote a[href^="/downloads/skills/"]:hover { background: var(--accent-soft); }
+.article .prose blockquote a[href^="/downloads/skills/"]:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 4px; }
+@media (max-width: 600px) {
+  .article .prose blockquote:has(a[href^="/downloads/skills/"]) { padding: 18px; }
+  .article .prose blockquote a[href^="/downloads/skills/"] { width: 100%; padding: 12px; }
+}
+</style>
+{% endif %}
+{% endblock %}
 {% block content %}
+<div class="article-reading-bar" aria-hidden="true"><span data-reading-bar></span></div>
 <article class="article">
-  <header class="article-header">
+  <header class="article-header" data-reveal><a class="article-back" href="/posts/">工作室手记 / 全部文章</a>
     <p class="meta">
       <a href="/categories/{{ post.category }}/">{{ post.category }}</a>
       ·

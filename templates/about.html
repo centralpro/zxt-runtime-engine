@@ -1,13 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ page.title }} · {{ site.title }}{% endblock %}
 {% block description %}{{ page.description or site.description }}{% endblock %}
+{% block body_class %}page-about{% endblock %}
 {% block content %}
-<article class="page prose">
-  <header class="page-header">
-    <h1>{{ page.title }}</h1>
-  </header>
-  <div class="content">
-    {{ page.html | safe }}
-  </div>
+{% with scene='interior', kicker='ABOUT / 工作室主人', heading='保持好奇，持续创造。', intro='产品、AI、硬件，以及对真实世界的探索。' %}{% include "components/scene-heading.html" %}{% endwith %}
+<article class="about-layout">
+  <aside class="about-intro" data-reveal><p class="eyebrow">HELLO, I'M ZXT</p><h2>在想法与<br>现实之间。</h2><p>做产品，写代码，造东西。<br>工作室之外，拿起相机走进山野。</p><a class="studio-link" href="/#projects">看看我的作品</a></aside>
+  <div class="prose content about-content">{{ page.html | safe }}</div>
 </article>
 {% endblock %}

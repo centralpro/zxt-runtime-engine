@@ -32,9 +32,15 @@
     const el = items[index];
     if (!el) return;
     const data = read(el);
+    img.classList.remove("is-changing");
+    img.onload = () => {
+      img.classList.remove("is-changing");
+      requestAnimationFrame(() => img.classList.add("is-changing"));
+    };
     img.src = data.src;
-    img.alt = data.title;
+    img.alt = data.caption || data.location || `${data.taken} 的摄影记录`;
     title.textContent = data.title;
+    title.hidden = !data.title;
     taken.textContent = data.taken ? `拍摄于 ${data.taken}` : "";
     location.textContent = data.location || "";
     locationRow.hidden = !data.location;

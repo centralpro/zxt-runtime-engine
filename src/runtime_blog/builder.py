@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import re
 import json
 import shutil
 from collections import defaultdict
@@ -33,6 +35,22 @@ def _copy_tree(src: Path, dest: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(src, dest)
+
+
+def fingerprint_assets(dist: Path) -> None:
+    names = {}
+    for ext in ("css", "js"):
+        for src in (dist / "assets" / ext).glob(f"*.{ext}"):
+            digest = hashlib.sha256(src.read_bytes()).hexdigest()[:16]
+            dest = src.with_name(f"{src.stem}.{digest}{src.suffix}")
+            shutil.copyfile(src, dest)
+            names["/" + src.relative_to(dist).as_posix()] = "/" + dest.relative_to(dist).as_posix()
+    pattern = re.compile(r"""((?:src|href)=["'])(/assets/(?:css|js)/[\w.-]+)(?:\?v=\d+)?(?=["'])""")
+    for page in dist.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        updated = pattern.sub(lambda m: m[1] + names[m[2]] if m[2] in names else m[0], html)
+        if updated != html:
+            _write(page, updated)
 
 
 def enrich_post(post: Post) -> None:
@@ -161,7 +179,7 @@ class Builder:
         templates_dir, static_dir = package_paths()
         renderer = PageRenderer(self.site, self.data, templates_dir)
 
-        _write(self.output / "index.html", renderer.home(indexed))
+        _write(self.output / "index.html", renderer.home(indexed, photos))
         _write(self.output / "posts" / "index.html", renderer.posts_index(indexed))
         _write(self.output / "photos" / "index.html", renderer.photos_index(photos, photo_months))
 
@@ -254,4 +272,8 @@ class Builder:
                 if item.is_file():
                     shutil.copy2(item, dest)
 
+        downloads = self.root / "public" / "downloads"
+        if downloads.is_dir():
+            _copy_tree(downloads, self.output / "downloads")
+        fingerprint_assets(self.output)
         return self.output

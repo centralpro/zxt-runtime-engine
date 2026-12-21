@@ -3,9 +3,7 @@
 {% block body_class %}page-photos{% endblock %}
 {% block content %}
 <section class="section photos-page">
-  <header class="photos-page__intro">
-    <h1>影像</h1>
-  </header>
+  {% with scene='landscape', kicker='FIELD / 光影档案', heading='把世界，带回来。', intro='走过的地方，舍不得错过的瞬间。' %}{% include "components/scene-heading.html" %}{% endwith %}
 
   {% if months %}
   <div class="photos-layout">
@@ -29,21 +27,20 @@
           {% for photo in month.photos %}
           <button
             type="button"
-            class="photos-thumb"
+            class="photos-thumb" data-reveal
             data-photo-open
             data-index="{{ ns.i }}"
             data-id="{{ photo.id }}"
             data-src="{{ photo.web_image }}"
-            data-title="{{ photo.title }}"
+            data-title="{{ photo.display_title }}"
             data-location="{{ photo.location }}"
             data-taken="{{ photo.taken_display }}"
             data-caption="{{ photo.caption }}"
             data-tags="{{ photo.tags | join(',') }}"
-            aria-label="查看 {{ photo.title }}"
+            aria-label="查看 {{ photo.taken_date }} 的第 {{ ns.i + 1 }} 幅影像"
           >
-            <img src="{{ photo.web_image }}" alt="{{ photo.title }}" loading="lazy" decoding="async">
+            <img src="{{ photo.web_image }}" alt="{{ photo.caption or photo.display_title or photo.location or (photo.taken_date|string + ' 的摄影记录') }}" loading="lazy" decoding="async">
             <span class="photos-thumb__meta">
-              <span class="photos-thumb__title">{{ photo.title }}</span>
               <span class="photos-thumb__date">{{ photo.taken_display }}</span>
             </span>
           </button>
@@ -64,7 +61,7 @@
     <button type="button" class="photo-lightbox__close" data-photo-close aria-label="关闭">关闭</button>
     <button type="button" class="photo-lightbox__nav photo-lightbox__nav--prev" data-photo-prev aria-label="上一张">‹</button>
     <figure class="photo-lightbox__figure">
-      <img src="" alt="" data-photo-img>
+      <img alt="" data-photo-img>
       <figcaption class="photo-lightbox__caption">
         <h2 data-photo-title></h2>
         <p class="photo-lightbox__line"><span data-photo-taken></span></p>
@@ -78,5 +75,5 @@
 </dialog>
 {% endblock %}
 {% block scripts %}
-<script src="/assets/js/photos.js" defer></script>
+<script src="/assets/js/photos.js?v=3" defer></script>
 {% endblock %}

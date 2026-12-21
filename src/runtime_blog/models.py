@@ -91,6 +91,18 @@ class Photo:
     source_path: Path | None = None
 
     @property
+    def display_title(self) -> str:
+        """Keep authored titles; camera/export filenames are not captions."""
+        import re
+
+        title = self.title.strip()
+        if re.fullmatch(r"(?:_?(?:DSC|DSCF|DSCN|IMG|IMG_E|PXL|DCIM|DJI|DSC0)[_ -]?\d[\w -]*|\d{8}[_-]\d[\w -]*)(?:\.[a-z0-9]+)?", title, re.I):
+            return ""
+        if re.search(r"\.(?:jpe?g|png|webp|heic|avif|tiff?)$", title, re.I):
+            return ""
+        return title
+
+    @property
     def taken_date(self) -> date:
         return self.taken_at.date()
 

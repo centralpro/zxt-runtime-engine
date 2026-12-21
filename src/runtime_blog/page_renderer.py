@@ -44,12 +44,17 @@ class PageRenderer:
         template = self.env.get_template(template_name)
         return template.render(**self._base_ctx(), **ctx)
 
-    def home(self, posts: list[Post]) -> str:
+    def home(self, posts: list[Post], photos: list[Photo] | None = None) -> str:
         latest = posts[:6]
+        featured_slugs = self.data.featured.get("slugs", [])
+        indexed = {post.slug: post for post in posts if post.in_indexes}
+        featured = [indexed[slug] for slug in featured_slugs if slug in indexed][:3]
         return self.render(
             "home.html",
             home=self.data.home,
             latest_posts=latest,
+            featured_posts=featured,
+            featured_photos=(photos or [])[:5],
         )
 
     def posts_index(self, posts: list[Post]) -> str:

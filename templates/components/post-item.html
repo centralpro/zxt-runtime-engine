@@ -1,4 +1,4 @@
-<article class="post-item">
+<article class="post-item" data-reveal data-search-text="{{ post.title }} {{ post.description }} {{ post.tags|join(' ') }}">
   <time datetime="{{ post.date_iso }}">{{ post.date_iso }}</time>
   <h2><a href="{{ post.url_path }}">{{ post.title }}</a></h2>
   <p>{{ post.description }}</p>
