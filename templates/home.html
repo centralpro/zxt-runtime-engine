@@ -7,33 +7,84 @@
   <section class="studio-hero" id="welcome" data-chapter="山野" data-scene aria-labelledby="home-title">
     <div class="studio-landscape" data-scene-image aria-hidden="true"><img class="scene-day" src="/images/studio/landscape-day.webp" alt="" fetchpriority="high"><img class="scene-night" src="/images/studio/landscape-night.webp" alt=""></div>
     <div class="studio-cabin" aria-hidden="true"><img class="scene-day" src="/images/studio/cabin-day.webp" alt="" fetchpriority="high"><img class="scene-night" src="/images/studio/cabin-night.webp" alt=""></div>
-    <div class="studio-hero__copy"><p class="eyebrow">独立创造 · 持续探索</p><h1 id="home-title">把好奇，<br>变成作品。</h1><div class="studio-hero__intro"><p>写代码，造东西。<br>也记录路上的风景。</p><a class="studio-button glass" href="#projects">走进工作室</a></div></div>
-    <div class="scene-footer"><span><span class="day-label">日光正好，想法生长。</span><span class="night-label">夜色渐深，灵感未眠。</span></span><a href="#projects">01 / 进入工作室</a></div>
-  </section>
+<div class="intro2"><div class="smallcap"><i></i>ZXT &nbsp; / &nbsp; PERSONAL STUDIO</div>
+<h1 id="home-title">把好奇，<br>变成作品<span>。</span></h1>
+<p>我是 ZXT，做产品，也折腾硬件。<br>这里记录我做的东西和走过的地方。</p>
+<a href="#projects" class="enter2">走进工作室 <span>↓</span></a></div>
+<a class="light2" href="#projects" aria-label="进入山间工作室"><i></i></a>
+</section>
 
-  <section class="workshop" id="projects" data-chapter="作品" data-scene aria-labelledby="projects-title">
-    <div class="workshop__image" data-scene-image aria-hidden="true"><img class="scene-day" src="/images/studio/interior-day.webp" alt="" loading="lazy"><img class="scene-night" src="/images/studio/interior-night.webp" alt="" loading="lazy"></div>
-    <div class="workshop__content"><header class="chapter-heading" data-reveal><p class="eyebrow">SELECTED WORK / 精选作品</p><h2 id="projects-title">想法，在这里成形。</h2><p>从第一行代码，到生活里能用起来的东西。</p></header>
-      <div class="project-deck" data-project-deck>
-        <div class="project-controls" role="tablist" aria-label="精选项目">{% for post in featured_posts %}<button type="button" role="tab" id="project-tab-{{ loop.index }}" aria-controls="project-panel-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-project-tab><span>0{{ loop.index }}</span>{{ post.title.split('：')[0] }}</button>{% endfor %}</div>
-        {% for post in featured_posts %}<article class="project-panel glass beam-surface" id="project-panel-{{ loop.index }}" role="tabpanel" aria-labelledby="project-tab-{{ loop.index }}" data-project-panel tabindex="0"><p class="eyebrow">{{ post.tags[:2]|join(' / ') }}</p><h3>{{ post.title }}</h3><p>{{ post.description }}</p><a class="studio-link" href="{{ post.url_path }}">阅读项目记录</a></article>{% endfor %}
+{% if posts %}
+  {% set latest = posts[0] %}
+  <a class="news2" href="{{ latest.url_path }}"><b><i></i>最新手记</b>
+    <time datetime="{{ latest.date_iso }}">{{ latest.date_iso|replace('-', '.') }}</time>
+    <strong>{{ latest.title }}</strong><span>↗</span>
+  </a>
+{% endif %}
+<section id="projects" class="block2" data-chapter="作品" aria-labelledby="projects-title">
+  <div class="heading2">
+    <div><small>01 &nbsp; / &nbsp; WORKBENCH</small><h2 id="projects-title">最近在折腾</h2></div>
+    <button id="switch2" aria-expanded="false" aria-controls="more2">查看全部作品　＋</button>
+  </div>
+  <div class="cards2">
+    {% for project in home.projects %}
+    <article class="card2">
+      <a class="pic2" href="{{ project.url }}" aria-label="{{ project.label }} · {{ project.name }}">
+        <img loading="lazy" src="{{ project.image }}" alt="{{ project.name }}"><span>↗</span>
+      </a>
+      <small>{{ project.tag }}</small>
+      <h3><a href="{{ project.url }}">{{ project.name }}</a></h3>
+      <p>{{ project.description }}</p>
+      <div><a href="{{ project.url }}">{{ project.label }} ↗</a>
+        <button data-info="{{ loop.index }}" aria-haspopup="dialog">相关手记</button>
       </div>
-    </div>
-    <div class="scene-footer"><span>MADE WITH CURIOSITY</span><a href="#latest-posts">02 / 翻开手记</a></div>
-  </section>
-
-  <section class="journal-section section-wrap" id="latest-posts" data-chapter="手记" aria-labelledby="latest-title">
-    <header class="chapter-heading" data-reveal><p class="eyebrow">JOURNAL / 最近手记</p><h2 id="latest-title">边做，<br>边记录。</h2><p>一些想法，一些实践。<br>也留下一路走过的弯路。</p><a class="studio-link" href="/posts/">全部文章</a></header>
-    <div class="journal-list">{% for post in latest_posts %}<article class="studio-journal-entry" data-reveal><div class="studio-journal-entry__meta"><span>0{{ loop.index }}</span><time datetime="{{ post.date_iso }}">{{ post.date_iso }}</time><span>{{ post.category }}</span></div><h3><a href="{{ post.url_path }}">{{ post.title }}</a></h3><p>{{ post.description }}</p><span class="studio-journal-entry__time">{{ post.reading_minutes }} 分钟阅读</span></article>{% else %}<p>新的记录正在路上。</p>{% endfor %}</div>
-  </section>
-
+    </article>
+    <template id="detail{{ loop.index }}">
+      <small>{{ project.tag }}</small><h2 id="info-title">{{ project.name }}</h2>
+      {% for slug in project.related if slug in indexed %}
+        {% set post = indexed[slug] %}
+        <a href="{{ post.url_path }}"><time>{{ post.date_iso }}</time>
+          <h3>{{ post.title }} ↗</h3><p>{{ post.description }}</p></a>
+      {% endfor %}
+    </template>
+    {% endfor %}
+  </div>
+  <div id="more2" hidden>
+    {% for item in home.more_projects if item.slug in indexed %}
+      <a href="{{ indexed[item.slug].url_path }}">{{ item.name }} <span>↗</span></a>
+    {% endfor %}
+  </div>
+</section>
+<section class="block2" id="latest-posts" data-chapter="手记" aria-labelledby="latest-title">
+  <div class="heading2">
+    <div><small>02 &nbsp; / &nbsp; JOURNAL</small><h2 id="latest-title">最近的手记</h2></div>
+    <a href="/posts/">全部文章 ↗</a>
+  </div>
+  <div class="filters2" role="group" aria-label="按主题筛选">
+    <button aria-pressed="true">全部</button>
+    {% for tag in home.filters if tag in tags %}<button aria-pressed="false">{{ tag }}</button>{% endfor %}
+  </div>
+  <div id="rows2">
+    {% for post in posts %}
+      <a href="{{ post.url_path }}" class="row2" data-tags="{{ post.tags|join('|') }}">
+        <time datetime="{{ post.date_iso }}">{{ post.date_iso|replace('-', '.') }}</time>
+        <strong>{{ post.title }}</strong><em>{{ post.reading_minutes }} 分钟</em><span>↗</span>
+      </a>
+    {% endfor %}
+  </div>
+  <button id="expand2" aria-controls="rows2" aria-expanded="false" hidden>展开更多 ↓</button>
+</section>
+<dialog id="info2" aria-labelledby="info-title"><button id="close2" aria-label="关闭">×</button><div></div></dialog>
   <section class="field-section" id="field" data-chapter="影像" aria-labelledby="field-title">
-    <div class="field-heading section-wrap"><header class="chapter-heading" data-reveal><p class="eyebrow">THROUGH THE LENS / 镜头之外</p><h2 id="field-title">走出去，把世界带回来。</h2><p>山野、城市，以及值得停下来的片刻。</p></header><a class="studio-link" href="/photos/">全部影像</a></div>
+    <div class="field-heading section-wrap"><header class="chapter-heading" data-reveal><p class="eyebrow">03 &nbsp; / &nbsp; PHOTOGRAPHY</p><h2 id="field-title">路上的风景</h2></header><a class="studio-link" href="/photos/">全部影像</a></div>
     <div class="filmstrip" data-filmstrip aria-label="精选影像" tabindex="0">{% for photo in featured_photos %}<a class="film-frame" href="/photos/#month-{{ photo.month_key }}"><img src="{{ photo.web_image }}" alt="{{ photo.caption or photo.display_title or photo.location or (photo.taken_date|string + ' 的摄影记录') }}" loading="lazy"><div><span>0{{ loop.index }}</span><time>{{ photo.taken_date }}</time>{% if photo.location %}<p>{{ photo.location }}</p>{% endif %}</div></a>{% endfor %}</div>
     <div class="film-controls section-wrap"><span data-film-count aria-live="polite">1 / {{ featured_photos|length }}</span><div><button type="button" class="studio-button" data-film-prev aria-label="上一幅影像">上一幅</button><button type="button" class="studio-button" data-film-next aria-label="下一幅影像">下一幅</button></div></div>
   </section>
 
-  <section class="closing-section section-wrap" data-scene aria-labelledby="about-title"><div class="closing-image" data-scene-image aria-hidden="true"><img class="scene-day" src="/images/studio/landscape-day.webp" alt="" loading="lazy"><img class="scene-night" src="/images/studio/landscape-night.webp" alt="" loading="lazy"></div><div data-reveal><p class="eyebrow"><span class="studio-orb" aria-hidden="true"></span> 保持好奇</p><h2 id="about-title">下一件有趣的事，<br>正在发生。</h2><p>你好，我是 ZXT。<br>在产品与技术之间探索，持续创造。</p><a class="studio-button glass" href="/about/">认识一下</a></div></section>
+  <section class="closing-section section-wrap" data-scene aria-labelledby="about-title"><div class="closing-image" data-scene-image aria-hidden="true"><img class="scene-day" src="/images/studio/interior-day.webp" alt="" loading="lazy"><img class="scene-night" src="/images/studio/interior-night.webp" alt="" loading="lazy"></div><div data-reveal><p class="eyebrow"><span class="studio-orb" aria-hidden="true"></span> 保持好奇</p><h2 id="about-title">工作室的另一面</h2><p>关于我、我的工具和这个网站。</p><a class="studio-button glass" href="/about/">认识一下</a></div></section>
 </main>
 
 {% endblock %}
+
+{% block extra_styles %}<link rel="stylesheet" href="/assets/css/workbench.css">{% endblock %}
+{% block scripts %}<script src="/assets/js/workbench.js" defer></script>{% endblock %}

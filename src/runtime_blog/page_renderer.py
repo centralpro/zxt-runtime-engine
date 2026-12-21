@@ -42,18 +42,20 @@ class PageRenderer:
 
     def render(self, template_name: str, **ctx) -> str:
         template = self.env.get_template(template_name)
-        return template.render(**self._base_ctx(), **ctx)
+        return template.render(self._base_ctx() | ctx)
 
     def home(self, posts: list[Post], photos: list[Photo] | None = None) -> str:
-        latest = posts[:6]
-        featured_slugs = self.data.featured.get("slugs", [])
         indexed = {post.slug: post for post in posts if post.in_indexes}
-        featured = [indexed[slug] for slug in featured_slugs if slug in indexed][:3]
+        anchors = {"/posts/": "#latest-posts", "/photos/": "#field"}
+        nav = [dict(item, href=anchors.get(item["href"], item["href"]))
+               for item in self._base_ctx()["nav"]]
         return self.render(
             "home.html",
             home=self.data.home,
-            latest_posts=latest,
-            featured_posts=featured,
+            nav=nav,
+            posts=list(indexed.values()),
+            indexed=indexed,
+            tags={tag for post in indexed.values() for tag in post.tags},
             featured_photos=(photos or [])[:5],
         )
 
