@@ -103,6 +103,15 @@ def render_markdown(source: str) -> RenderResult:
             return render_d2(token.content)
         return _highlight_code(token.content, lang, attrs)
 
+    def link_open(renderer, tokens, idx, options, env):  # type: ignore[no-untyped-def]
+        token = tokens[idx]
+        href = token.attrGet("href") or ""
+        if href and not href.startswith(("#", "mailto:", "tel:", "/downloads/")):
+            token.attrSet("target", "_blank")
+            token.attrJoin("rel", "noopener noreferrer")
+        return renderer.renderToken(tokens, idx, options, env)
+
+    md.add_render_rule("link_open", link_open)
     md.add_render_rule("fence", fence)
 
     html = md.render(source)

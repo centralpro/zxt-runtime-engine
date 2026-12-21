@@ -16,7 +16,7 @@
 
 {% if posts %}
   {% set latest = posts[0] %}
-  <a class="news2" href="{{ latest.url_path }}"><b><i></i>最新手记</b>
+  <a class="news2" href="{{ latest.url_path }}" target="_blank" rel="noopener noreferrer"><b><i></i>最新手记</b>
     <time datetime="{{ latest.date_iso }}">{{ latest.date_iso|replace('-', '.') }}</time>
     <strong>{{ latest.title }}</strong><span>↗</span>
   </a>
@@ -29,13 +29,13 @@
   <div class="cards2">
     {% for project in home.projects %}
     <article class="card2">
-      <a class="pic2" href="{{ project.url }}" aria-label="{{ project.label }} · {{ project.name }}">
+      <a class="pic2" href="{{ project.url }}" aria-label="{{ project.label }} · {{ project.name }}" target="_blank" rel="noopener noreferrer">
         <img loading="lazy" src="{{ project.image }}" alt="{{ project.name }}"><span>↗</span>
       </a>
       <small>{{ project.tag }}</small>
-      <h3><a href="{{ project.url }}">{{ project.name }}</a></h3>
+      <h3><a href="{{ project.url }}" target="_blank" rel="noopener noreferrer">{{ project.name }}</a></h3>
       <p>{{ project.description }}</p>
-      <div><a href="{{ project.url }}">{{ project.label }} ↗</a>
+      <div><a href="{{ project.url }}" target="_blank" rel="noopener noreferrer">{{ project.label }} ↗</a>
         <button data-info="{{ loop.index }}" aria-haspopup="dialog">相关手记</button>
       </div>
     </article>
@@ -43,7 +43,7 @@
       <small>{{ project.tag }}</small><h2 id="info-title">{{ project.name }}</h2>
       {% for slug in project.related if slug in indexed %}
         {% set post = indexed[slug] %}
-        <a href="{{ post.url_path }}"><time>{{ post.date_iso }}</time>
+        <a href="{{ post.url_path }}" target="_blank" rel="noopener noreferrer"><time>{{ post.date_iso }}</time>
           <h3>{{ post.title }} ↗</h3><p>{{ post.description }}</p></a>
       {% endfor %}
     </template>
@@ -51,14 +51,14 @@
   </div>
   <div id="more2" hidden>
     {% for item in home.more_projects if item.slug in indexed %}
-      <a href="{{ indexed[item.slug].url_path }}">{{ item.name }} <span>↗</span></a>
+      <a href="{{ indexed[item.slug].url_path }}" target="_blank" rel="noopener noreferrer">{{ item.name }} <span>↗</span></a>
     {% endfor %}
   </div>
 </section>
 <section class="block2" id="latest-posts" data-chapter="手记" aria-labelledby="latest-title">
   <div class="heading2">
     <div><small>02 &nbsp; / &nbsp; JOURNAL</small><h2 id="latest-title">最近的手记</h2></div>
-    <a href="/posts/">全部文章 ↗</a>
+    <a href="/posts/" target="_blank" rel="noopener noreferrer">全部文章 ↗</a>
   </div>
   <div class="filters2" role="group" aria-label="按主题筛选">
     <button aria-pressed="true">全部</button>
@@ -66,7 +66,7 @@
   </div>
   <div id="rows2">
     {% for post in posts %}
-      <a href="{{ post.url_path }}" class="row2" data-tags="{{ post.tags|join('|') }}">
+      <a href="{{ post.url_path }}" class="row2" data-tags="{{ post.tags|join('|') }}" target="_blank" rel="noopener noreferrer">
         <time datetime="{{ post.date_iso }}">{{ post.date_iso|replace('-', '.') }}</time>
         <strong>{{ post.title }}</strong><em>{{ post.reading_minutes }} 分钟</em><span>↗</span>
       </a>
@@ -76,12 +76,12 @@
 </section>
 <dialog id="info2" aria-labelledby="info-title"><button id="close2" aria-label="关闭">×</button><div></div></dialog>
   <section class="field-section" id="field" data-chapter="影像" aria-labelledby="field-title">
-    <div class="field-heading section-wrap"><header class="chapter-heading" data-reveal><p class="eyebrow">03 &nbsp; / &nbsp; PHOTOGRAPHY</p><h2 id="field-title">路上的风景</h2></header><a class="studio-link" href="/photos/">全部影像</a></div>
-    <div class="filmstrip" data-filmstrip aria-label="精选影像" tabindex="0">{% for photo in featured_photos %}<a class="film-frame" href="/photos/#month-{{ photo.month_key }}"><img src="{{ photo.web_image }}" alt="{{ photo.caption or photo.display_title or photo.location or (photo.taken_date|string + ' 的摄影记录') }}" loading="lazy"><div><span>0{{ loop.index }}</span><time>{{ photo.taken_date }}</time>{% if photo.location %}<p>{{ photo.location }}</p>{% endif %}</div></a>{% endfor %}</div>
+    <div class="field-heading section-wrap"><header class="chapter-heading" data-reveal><p class="eyebrow">03 &nbsp; / &nbsp; PHOTOGRAPHY</p><h2 id="field-title">路上的风景</h2></header><a class="studio-link" href="/photos/" target="_blank" rel="noopener noreferrer">全部影像</a></div>
+    <div class="filmstrip" data-filmstrip aria-label="精选影像" tabindex="0">{% for photo in featured_photos %}<a class="film-frame" href="/photos/#month-{{ photo.month_key }}" target="_blank" rel="noopener noreferrer"><img src="{{ photo.web_image }}" alt="{{ photo.caption or photo.display_title or photo.location or (photo.taken_date|string + ' 的摄影记录') }}" loading="lazy"><div><span>0{{ loop.index }}</span><time>{{ photo.taken_date }}</time>{% if photo.location %}<p>{{ photo.location }}</p>{% endif %}</div></a>{% endfor %}</div>
     <div class="film-controls section-wrap"><span data-film-count aria-live="polite">1 / {{ featured_photos|length }}</span><div><button type="button" class="studio-button" data-film-prev aria-label="上一幅影像">上一幅</button><button type="button" class="studio-button" data-film-next aria-label="下一幅影像">下一幅</button></div></div>
   </section>
 
-  <section class="closing-section section-wrap" data-scene aria-labelledby="about-title"><div class="closing-image" data-scene-image aria-hidden="true"><img class="scene-day" src="/images/studio/interior-day.webp" alt="" loading="lazy"><img class="scene-night" src="/images/studio/interior-night.webp" alt="" loading="lazy"></div><div data-reveal><p class="eyebrow"><span class="studio-orb" aria-hidden="true"></span> 保持好奇</p><h2 id="about-title">工作室的另一面</h2><p>关于我、我的工具和这个网站。</p><a class="studio-button glass" href="/about/">认识一下</a></div></section>
+  <section class="closing-section section-wrap" data-scene aria-labelledby="about-title"><div class="closing-image" data-scene-image aria-hidden="true"><img class="scene-day" src="/images/studio/interior-day.webp" alt="" loading="lazy"><img class="scene-night" src="/images/studio/interior-night.webp" alt="" loading="lazy"></div><div data-reveal><p class="eyebrow"><span class="studio-orb" aria-hidden="true"></span> 保持好奇</p><h2 id="about-title">工作室的另一面</h2><p>关于我、我的工具和这个网站。</p><a class="studio-button glass" href="/about/" target="_blank" rel="noopener noreferrer">认识一下</a></div></section>
 </main>
 
 {% endblock %}

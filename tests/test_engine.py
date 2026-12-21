@@ -9,6 +9,17 @@ from runtime_blog.markdown_renderer import render_markdown, resolve_media_refs
 from runtime_blog.validator import validate_posts
 
 
+def test_article_links_open_pages_separately() -> None:
+    html = render_markdown(
+        "[![preview](/pic.jpg)](/map/) [source](https://example.org/) "
+        "[section](#details) [file](/downloads/example.zip)"
+    ).html
+    assert '<a href="/map/" target="_blank" rel="noopener noreferrer"><img' in html
+    assert '<a href="https://example.org/" target="_blank" rel="noopener noreferrer">' in html
+    assert '<a href="#details">section</a>' in html
+    assert '<a href="/downloads/example.zip">file</a>' in html
+
+
 def _write_minimal_content(root: Path) -> None:
     (root / "content" / "posts" / "2026").mkdir(parents=True)
     (root / "content" / "posts" / "drafts").mkdir(parents=True)

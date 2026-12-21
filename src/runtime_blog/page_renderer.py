@@ -46,7 +46,7 @@ class PageRenderer:
 
     def home(self, posts: list[Post], photos: list[Photo] | None = None) -> str:
         indexed = {post.slug: post for post in posts if post.in_indexes}
-        anchors = {"/posts/": "#latest-posts", "/photos/": "#field"}
+        anchors = {"/#projects": "#projects", "/posts/": "#latest-posts", "/photos/": "#field"}
         nav = [dict(item, href=anchors.get(item["href"], item["href"]))
                for item in self._base_ctx()["nav"]]
         return self.render(

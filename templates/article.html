@@ -36,9 +36,9 @@
 {% block content %}
 <div class="article-reading-bar" aria-hidden="true"><span data-reading-bar></span></div>
 <article class="article">
-  <header class="article-header" data-reveal><a class="article-back" href="/posts/">工作室手记 / 全部文章</a>
+  <header class="article-header" data-reveal><a class="article-back" href="/posts/" target="_blank" rel="noopener noreferrer">工作室手记 / 全部文章</a>
     <p class="meta">
-      <a href="/categories/{{ post.category }}/">{{ post.category }}</a>
+      <a href="/categories/{{ post.category }}/" target="_blank" rel="noopener noreferrer">{{ post.category }}</a>
       ·
       <time datetime="{{ post.date_iso }}">{{ post.date_iso }}</time>
       ·
@@ -49,7 +49,7 @@
     <p class="lede">{{ post.description }}</p>
     <p class="tags">
       {% for tag in post.tags %}
-      <a class="tag" href="/tags/{{ tag }}/">{{ tag }}</a>
+      <a class="tag" href="/tags/{{ tag }}/" target="_blank" rel="noopener noreferrer">{{ tag }}</a>
       {% endfor %}
     </p>
   </header>
@@ -80,21 +80,21 @@
   </div>
 
   <footer class="article-footer">
-    <p><a href="{{ post.url_path }}index.md">查看 Markdown 原文</a></p>
+    <p><a href="{{ post.url_path }}index.md" target="_blank" rel="noopener noreferrer">查看 Markdown 原文</a></p>
     {% if related_posts %}
     <h2>相关文章</h2>
     <ul>
       {% for related in related_posts %}
-      <li><a href="{{ related.url_path }}">{{ related.title }}</a></li>
+      <li><a href="{{ related.url_path }}" target="_blank" rel="noopener noreferrer">{{ related.title }}</a></li>
       {% endfor %}
     </ul>
     {% endif %}
     <nav class="pager">
       {% if prev_post %}
-      <a href="{{ prev_post.url_path }}">← {{ prev_post.title }}</a>
+      <a href="{{ prev_post.url_path }}" target="_blank" rel="noopener noreferrer">← {{ prev_post.title }}</a>
       {% endif %}
       {% if next_post %}
-      <a href="{{ next_post.url_path }}">{{ next_post.title }} →</a>
+      <a href="{{ next_post.url_path }}" target="_blank" rel="noopener noreferrer">{{ next_post.title }} →</a>
       {% endif %}
     </nav>
   </footer>

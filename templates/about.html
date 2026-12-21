@@ -5,7 +5,7 @@
 {% block content %}
 {% with scene='interior', kicker='ABOUT / 工作室主人', heading='保持好奇，持续创造。', intro='产品、AI、硬件，以及对真实世界的探索。' %}{% include "components/scene-heading.html" %}{% endwith %}
 <article class="about-layout">
-  <aside class="about-intro" data-reveal><p class="eyebrow">HELLO, I'M ZXT</p><h2>在想法与<br>现实之间。</h2><p>做产品，写代码，造东西。<br>工作室之外，拿起相机走进山野。</p><a class="studio-link" href="/#projects">看看我的作品</a></aside>
+  <aside class="about-intro" data-reveal><p class="eyebrow">HELLO, I'M ZXT</p><h2>在想法与<br>现实之间。</h2><p>做产品，写代码，造东西。<br>工作室之外，拿起相机走进山野。</p><a class="studio-link" href="/#projects" target="_blank" rel="noopener noreferrer">看看我的作品</a></aside>
   <div class="prose content about-content">{{ page.html | safe }}</div>
 </article>
 {% endblock %}
